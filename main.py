@@ -1,9 +1,6 @@
 from fednova import FedNovaClient, FedNovaServer
 from utils import get_clients_subsets, make_circles, train_test_split
 import pandas as pd
-import os
-os.environ['TF_CPP_MIN_LOG_LEVEL'] = '3' 
-
 
 def main():
 
