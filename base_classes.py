@@ -52,10 +52,8 @@ class Server(ABC):
     def federated_learning(self, n_rounds):
         pass
 
-    @property
-    @abstractmethod
-    def global_model(self):
-        pass
+    def evaluate(self, X, y, verbose=0):
+        return self._global_model.evaluate(X, y, verbose=verbose)
 
 
 

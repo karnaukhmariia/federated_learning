@@ -40,3 +40,18 @@ def get_class_distributions(n_parts, n_classes=2):
 
 
 
+def get_clients_subsets(X, y, n_clients, n_classes):
+
+    parts_proportions = random_partition(n_clients)
+    clients_sizes_proportions = parts_proportions/100
+
+    df_splits = get_df_splits(len(X), parts_proportions)
+
+    class_distributions = get_class_distributions(n_clients, n_classes)
+
+    clients_subsets = split_imbalanced(
+        X, y
+        , n_clients, df_splits
+        , class_distributions)
+    
+    return clients_subsets, clients_sizes_proportions
