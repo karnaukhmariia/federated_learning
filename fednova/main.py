@@ -1,4 +1,4 @@
-from fednova import Client, Server
+from fednova import FedNovaClient, FedNovaServer
 from utils import make_circles, train_test_split
 from utils import (
     random_partition
@@ -35,11 +35,11 @@ def main():
     
 
     clients = [
-        Client(X_part, y_part, proportion)
+        FedNovaClient(X_part, y_part, proportion)
         for (X_part, y_part), proportion in zip(clients_subsets, clients_sizes_proportions)
     ]
 
-    server = Server(clients)
+    server = FedNovaServer(clients)
     server.federated_learning(n_rounds=10)
 
     train_loss, train_acc = server.global_model.evaluate(X_train, y_train, verbose=0)
