@@ -61,6 +61,7 @@ def main():
             }])], ignore_index=True)
 
     results.to_csv('results.csv', index=False)
+    print(results)
     print('done')
 
 
