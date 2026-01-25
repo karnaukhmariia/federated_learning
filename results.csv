@@ -1,2 +1,3 @@
 client_type,server_type,n_clients,train_loss,train_acc,test_loss,test_acc,train_accuracy,train_recall,train_precision,test_accuracy,test_recall,test_precision,total_time
-FedRobustClient,FedRobustServer,5,0.5849,,0.582,,0.8083,0.8083,0.8083,0.821,0.821,0.821,113.18
+FedRobustClient,FedRobustServer,5,0.5512,,0.5519,,0.992,0.992,0.992,0.992,0.992,0.992,114.76
+FedNovaClient,FedNovaServer,5,0.11,,0.1085,,1.0,1.0,1.0,1.0,1.0,1.0,34.64
