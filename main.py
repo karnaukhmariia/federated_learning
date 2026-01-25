@@ -9,18 +9,42 @@ import pandas as pd
 import time
 
 from hyperparams import N_ROUNDS
+import numpy as np
+
+
+def load_dataset_npz(dataset_name):    
+    if dataset_name == 'rice':
+        npz_path = 'data/processed/preprocessed_rice.npz'
+    elif dataset_name == 'bank':
+        npz_path = 'data/processed/preprocessed_bank.npz'
+    else:
+        X, y = make_circles(n_samples=5000, noise=0.05, factor=0.5, random_state=42)
+        y_onehot = tf.keras.utils.to_categorical(y, num_classes=2)
+        X_train, X_test, y_train, y_test = train_test_split(
+            X, y_onehot, test_size=0.2, random_state=42, stratify=y
+        )
+        return X_train, X_test, y_train, y_test
+        # raise ValueError(f"Unknown dataset: {dataset_name}")
+    
+    data = np.load(npz_path)
+    X_train = data['X_train']
+    X_test = data['X_test']
+    y_train = data['y_train']
+    y_test = data['y_test']
+    
+    print(f"{dataset_name}: Train={X_train.shape}, Test={X_test.shape}")
+    
+    return X_train, X_test, y_train, y_test
 
 def main():
 
     # FETCH DATA
-    X, y = make_circles(n_samples=5000, noise=0.05, factor=0.5, random_state=42)
-    y_onehot = tf.keras.utils.to_categorical(y, num_classes=2)
+    
+    
 
-    # HERE PREPROCESSNG
+    dataset_name = 'rice'  # change to 'bank' for bank dataset, or any other name for synthetic dataset
+    X_train, X_test, y_train, y_test = load_dataset_npz(dataset_name)
 
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y_onehot, test_size=0.2, random_state=42, stratify=y
-    )
 
     n_classes = 2 # BINARY CLASSIFICATION
     clients_numbers = [5] # maybe try 5, 25, 50
