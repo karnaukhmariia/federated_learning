@@ -1,12 +1,12 @@
 
-
+import tensorflow as tf
 
 
 # FEDERATED PARAMS
 
 NUM_CLIENTS = 10
-N_ROUNDS = 20
-
+N_ROUNDS = 10
+METRICS = ['recall', 'precision', 'accuracy']
 
 
 
@@ -15,9 +15,9 @@ N_ROUNDS = 20
 
 LEARNING_RATE = 1e-1
 BATCH_SIZE = 64
-EPOCHS = 10
+EPOCHS = 2
 
-
+DTYPE = tf.float32
 
 # FED ROBUST PARAMS
 

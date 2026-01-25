@@ -1,5 +1,4 @@
 from base_classes import Client, Server
-from dataclasses import dataclass
 import tensorflow as tf
 from hyperparams import (
     LEARNING_RATE
@@ -10,8 +9,7 @@ from hyperparams import (
 )
 from concurrent.futures import ThreadPoolExecutor
 
-
-DTYPE = tf.float32  
+DTYPE = tf.float32
 
 class FedRobustClient(Client):
 
@@ -94,42 +92,28 @@ class FedRobustClient(Client):
         for var, grad in zip(self.model.trainable_variables, grads_model):
             var.assign_sub(self.learning_rate * grad)
 
-    def local_train(self, x_global, time_budget=None, epochs=EPOCHS):
-
-        self.model.set_weights(x_global)
-
-        for x, y in self.dataset:
-            self.ascend_affine_params(x, y)
-            self.descend_model_params(x, y)
-
-        return
+    def local_train(self):
+        for epoch in range(EPOCHS):
+            for x, y in self.dataset:
+                self.ascend_affine_params(x, y)
+                self.descend_model_params(x, y)
         
 
 
 class FedRobustServer(Server):
     
-    def __init__(self, clients, X_train, y_train, metric='f1_score', learning_rate=0.01):
-        super().__init__(clients, metric, learning_rate)
+    def __init__(self, clients, X_train, y_train):
+        super().__init__(clients, X_train, y_train)
         self.comm_period = 2
-        self.X_train = X_train
-        self.y_train = y_train
 
 
-    def federated_learning(self, n_rounds):
+    def federated_learning(self, round_):
 
-        for t in range(n_rounds):
-            
-            x_global = self._global_model.get_weights()
+        with ThreadPoolExecutor() as executor:
+            executor.map(lambda client: client.local_train(), self.clients)
 
-            with ThreadPoolExecutor() as executor:
-                executor.map(lambda client: client.local_train(x_global), self.clients)
-
-            if (t + 1) % self.comm_period == 0:
-                self.aggregate() # same as fedavg
-
-
-            metrics = self.evaluate(self.X_train, self.y_train, verbose=0)
-            print(f'Round {t+1}/{n_rounds} - Train Loss: {metrics["loss"]:.4f} - Train Accuracy: {metrics["accuracy"]:.4f}')
+        if (round_ + 1) % self.comm_period == 0:
+            self.aggregate()
 
 
     def aggregate(self):

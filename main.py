@@ -38,8 +38,11 @@ def main():
         'test_loss', 'test_acc'
     ])
 
-    losses_report = pd.DataFrame(columns=[
+    client_losses_report = pd.DataFrame(columns=[
         'client_type','client_id', 'loss'])
+    
+    rounds_losses_report = pd.DataFrame(columns=[
+        'server_type','round', 'loss', 'recall'])
 
     for n_clients in clients_numbers:
 
@@ -58,7 +61,7 @@ def main():
 
             server = server_type(clients, X_train, y_train)
             start_time = time.time()
-            server.federated_learning(n_rounds=N_ROUNDS)
+            server.global_train(n_rounds=N_ROUNDS)
             total_time = time.time() - start_time
             print(f'Experiment done in {total_time:.2f} seconds.')
 
@@ -67,12 +70,19 @@ def main():
             test_metrics = server.evaluate(
                 X_test, y_test)
             
-            losses_report = pd.concat([losses_report, pd.DataFrame([{
+            client_losses_report = pd.concat([client_losses_report, pd.DataFrame([{
                 'client_type': client_type.__name__,
                 'client_id': client.client_id,
                 'loss': client.losses
             } for client in clients])], ignore_index=True)
-            losses_report = losses_report.explode('loss').reset_index(drop=True)
+            client_losses_report = client_losses_report.explode('loss').reset_index(drop=True)
+
+
+            rounds_losses_report = pd.concat([
+                rounds_losses_report
+                , pd.DataFrame(server.rounds_report)
+            ], ignore_index=True)
+
 
             results = pd.concat([results, pd.DataFrame([{
                 'client_type': client_type.__name__,
@@ -90,7 +100,8 @@ def main():
             }])], ignore_index=True)
 
     results.to_csv('results.csv', index=False)
-    losses_report.to_csv('losses_report.csv', index=False)
+    client_losses_report.to_csv('losses_report.csv', index=False)
+    rounds_losses_report.to_csv('rounds_report.csv', index=False)
     print(results)
     print('done')
 
