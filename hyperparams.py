@@ -4,8 +4,8 @@ import tensorflow as tf
 
 # FEDERATED PARAMS
 
-NUM_CLIENTS = 10
-N_ROUNDS = 10
+NUM_CLIENTS = [10] # 10, 25, 50
+N_ROUNDS = 20
 METRICS = ['recall', 'precision', 'accuracy']
 
 
@@ -13,10 +13,9 @@ METRICS = ['recall', 'precision', 'accuracy']
 
 # GENERAL PARAMS
 
-LEARNING_RATE = 1e-1
-BATCH_SIZE = 64
-EPOCHS = 2
-
+LEARNING_RATE = 1e-3
+BATCH_SIZE = 128
+EPOCHS = 1
 DTYPE = tf.float32
 
 # FED ROBUST PARAMS
@@ -24,8 +23,7 @@ DTYPE = tf.float32
 AFFINE_LEARNING_RATE = 1e-4
 LAMBDA_PENALTY = 1e-1
 
-
-
+# MODEL ARCHITECTURES
 
 MODEL_ARCHITECTURE_FAKE_DATASET = tf.keras.Sequential([
     tf.keras.layers.Input(shape=(2,)), #SHAPE X
@@ -42,10 +40,10 @@ MODEL_ARCHITECTURE_RICE = tf.keras.Sequential([
 
 MODEL_ARCHITECTURE_BANK = tf.keras.Sequential([
     tf.keras.layers.Input(shape=(47,)), #SHAPE X
-    tf.keras.layers.Dense(138, activation='relu'),
+    tf.keras.layers.Dense(100, activation='relu'),
     tf.keras.layers.Dropout(0.5),
     tf.keras.layers.BatchNormalization(),
-    tf.keras.layers.Dense(138, activation='relu'),
+    tf.keras.layers.Dense(100, activation='relu'),
     tf.keras.layers.Dropout(0.5),
     tf.keras.layers.BatchNormalization(),
     tf.keras.layers.Dense(1, activation='sigmoid')

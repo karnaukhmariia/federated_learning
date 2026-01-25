@@ -8,7 +8,7 @@ from utils import get_clients_subsets, make_circles, train_test_split
 import pandas as pd
 import time
 
-from hyperparams import N_ROUNDS
+from hyperparams import N_ROUNDS, NUM_CLIENTS
 import numpy as np
 
 
@@ -43,7 +43,7 @@ def main(dataset_name):
 
 
     n_classes = 2 # BINARY CLASSIFICATION
-    clients_numbers = [5] # maybe try 5, 25, 50
+    clients_numbers = NUM_CLIENTS
 
     client_server_context = [
         # (FedAvgClient, FedAvgServer),
@@ -63,7 +63,7 @@ def main(dataset_name):
         'client_type','client_id', 'loss'])
     
     rounds_losses_report = pd.DataFrame(columns=[
-        'server_type','round', 'loss', 'recall'])
+        'server_type','n_clients','round', 'loss', 'recall'])
 
     for n_clients in clients_numbers:
 
@@ -156,4 +156,4 @@ def get_metrics_dict(client_type, server_type, n_clients, train_metrics, test_me
 
 if __name__ == "__main__":
     main('rice')
-    # main('bank')
+    main('bank')

@@ -1,8 +1,7 @@
-from base_classes import Client, Server
 import tensorflow as tf
+from base_classes import Client, Server
 from hyperparams import (
     LEARNING_RATE
-    , BATCH_SIZE
     , EPOCHS
     , AFFINE_LEARNING_RATE
     , LAMBDA_PENALTY
@@ -32,21 +31,13 @@ class FedRobustClient(Client):
         self.lambda_penalty = LAMBDA_PENALTY
         self.affine_learning_rate = AFFINE_LEARNING_RATE
         self.learning_rate = LEARNING_RATE
-
-        self.dataset = self.get_dataset()
         self.losses = []
 
-    def get_dataset(self, batch_size=BATCH_SIZE):
-        dataset = tf.data.Dataset.from_tensor_slices((tf.cast(self.X, DTYPE), self.y))
-        dataset = dataset.shuffle(buffer_size=1000).batch(batch_size)
-        return dataset
-    
     def affine_transform(self, x):
         '''
         This thing distorts the input and adds bias!
         '''
         return x * self.lambda_diag + self.delta
-    
     
     def ascend_affine_params(self, x, y):
 
@@ -81,7 +72,7 @@ class FedRobustClient(Client):
         with tf.GradientTape() as tape:
             x_adv = self.affine_transform(x)
             y_pred = self.model(x_adv, training=True)
-            loss = self.loss_fn(y, y_pred)
+            loss = self.weighted_loss(y, y_pred)
 
         grads_model = tape.gradient(
             loss,
@@ -119,9 +110,8 @@ class FedRobustServer(Server):
     def aggregate(self):
         new_weights = []
 
-        for weights in zip(*[c.model.get_weights() for c in self.clients]):
-            new_weights.append(
-                tf.reduce_mean(weights, axis=0)
-            )
+        client_weights = [c.model.get_weights() for c in self.clients]
+        new_weights = [tf.reduce_mean(tf.stack(w, axis=0), axis=0) for w in zip(*client_weights)]
+        self._global_model.set_weights(new_weights)
 
         self._global_model.set_weights(new_weights)
