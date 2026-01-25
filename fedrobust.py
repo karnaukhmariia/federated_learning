@@ -102,8 +102,8 @@ class FedRobustClient(Client):
 
 class FedRobustServer(Server):
     
-    def __init__(self, clients, X_train, y_train):
-        super().__init__(clients, X_train, y_train)
+    def __init__(self, dataset_name, clients, X_train, y_train):
+        super().__init__(dataset_name, clients, X_train, y_train)
         self.comm_period = 2
 
 

@@ -16,7 +16,7 @@ class FedNovaContext:
 
 class FedNovaClient(Client):
 
-    def __init__(self, X, y, proportion, time_budget=None):
+    def __init__(self, X, y, proportion):
         super().__init__(X, y, proportion)
 
         self.delta = None
@@ -68,8 +68,8 @@ class FedNovaClient(Client):
 
 class FedNovaServer(Server):
 
-    def __init__(self, clients, X_train, y_train):
-        super().__init__(clients, X_train, y_train)
+    def __init__(self, dataset_name, clients, X_train, y_train):
+        super().__init__(dataset_name, clients, X_train, y_train)
 
     def federated_learning(self, round_):
 

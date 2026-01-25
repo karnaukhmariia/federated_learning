@@ -55,4 +55,3 @@ options:
 # Datasets
 - Rice classification - https://www.kaggle.com/datasets/mssmartypants/rice-type-classification/data/code
 - Banking Dataset Classification - https://www.kaggle.com/datasets/rashmiranu/banking-dataset-classification/data/code?select=new_train.csv - The test.csv is missing the target column ('y') as it's meant for Kaggle competitions where you submit predictions. For our project, we only use new_train.csv and split it into our own train/test sets.
-- MNIST? Low complexity 
