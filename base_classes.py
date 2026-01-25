@@ -4,14 +4,20 @@ import uuid
 import tensorflow as tf
 
 from hyperparams import LEARNING_RATE, BATCH_SIZE, DTYPE, METRICS
+from hyperparams import (
+    MODEL_ARCHITECTURE_BANK
+    , MODEL_ARCHITECTURE_RICE
+    , MODEL_ARCHITECTURE_FAKE_DATASET
+)
 
+def get_model_architecture(dataset_name):
+    if dataset_name == 'rice':
+        return MODEL_ARCHITECTURE_RICE
+    elif dataset_name == 'bank':
+        return MODEL_ARCHITECTURE_BANK
+    else:
+        return MODEL_ARCHITECTURE_FAKE_DATASET
 
-# THIS WILL BE DEFINED FROM ACT 1,2,3
-MODEL_ARCHITECTURE = tf.keras.Sequential([
-        tf.keras.layers.Input(shape=(2,)), #SHAPE X
-        tf.keras.layers.Dense(16, activation='relu'),
-        tf.keras.layers.Dense(2, activation='softmax')
-    ])
 
 class Client(ABC):
 
@@ -38,7 +44,8 @@ class Client(ABC):
 
 class Server(ABC):
 
-    def __init__(self, clients, X_train,  y_train):
+    def __init__(self, dataset_name, clients, X_train,  y_train):
+        self.dataset_name = dataset_name
         self.clients = clients
         self.X_train = X_train
         self.y_train = y_train
@@ -51,14 +58,14 @@ class Server(ABC):
         self.initialize()
 
     def initialize(self):
-
-        self.loss_fn = tf.keras.losses.CategoricalCrossentropy(
+        # CategoricalCrossentropy
+        self.loss_fn = tf.keras.losses.BinaryCrossentropy(
             from_logits=False)
 
-        self.optimizer = tf.keras.optimizers.SGD(
+        self.optimizer = tf.keras.optimizers.Adam(
             learning_rate=self.learning_rate)
 
-        self._global_model = MODEL_ARCHITECTURE
+        self._global_model = get_model_architecture(self.dataset_name)
 
         self.initialize_clients()
 
@@ -72,7 +79,7 @@ class Server(ABC):
         for client in self.clients:
             client.model = tf.keras.models.clone_model(self._global_model)
             client.model.set_weights(self._global_model.get_weights())
-            client.optimizer = tf.keras.optimizers.SGD(
+            client.optimizer = tf.keras.optimizers.Adam(
                 learning_rate=self.learning_rate)
             client.loss_fn = self.loss_fn
 
