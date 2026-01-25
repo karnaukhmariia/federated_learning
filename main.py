@@ -29,7 +29,7 @@ def main():
         # (FedAvgClient, FedAvgServer),
         # (FedWeightClient, FedWeightServer),
         (FedRobustClient, FedRobustServer),
-        # (FedNovaClient, FedNovaServer),
+        (FedNovaClient, FedNovaServer),
     ]
 
     results = pd.DataFrame(columns=[

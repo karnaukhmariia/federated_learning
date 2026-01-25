@@ -21,7 +21,7 @@ class FedNovaClient(Client):
 
         self.delta = None
         self.tau = None
-        self.time_budget = 5
+        self.time_budget = None
         self.losses = []
 
         self.dataset = self.get_dataset()
@@ -68,8 +68,8 @@ class FedNovaClient(Client):
 
 class FedNovaServer(Server):
 
-    def __init__(self, clients):
-        super().__init__(clients)
+    def __init__(self, clients, X_train, y_train):
+        super().__init__(clients, X_train, y_train)
 
     def federated_learning(self, round_):
 
