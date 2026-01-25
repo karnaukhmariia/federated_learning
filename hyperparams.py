@@ -5,7 +5,7 @@ import tensorflow as tf
 # FEDERATED PARAMS
 
 NUM_CLIENTS = [10] # 10, 25, 50
-N_ROUNDS = 10
+N_ROUNDS = 20
 METRICS = ['recall', 'precision', 'accuracy']
 
 
