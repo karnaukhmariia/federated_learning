@@ -18,8 +18,8 @@ class FedWeightClient(Client):
                 metrics=['accuracy']
             )
 
-        
-    def local_train(self, x_global, time_budget=None, epochs=10):
+
+    def local_train(self, x_global, epochs=1):
         self.model.set_weights(x_global)
         history = self.model.fit(self.X, self.y, epochs=epochs, verbose=0)
         self.losses.append(history.history['loss'][-1])
@@ -28,7 +28,6 @@ class FedWeightClient(Client):
 
 class FedWeightServer(Server):
     def federated_learning(self, n_rounds):
-        self.initialize() # Global model and optimizer
         
         for r in range(n_rounds):
             local_updates = []
