@@ -156,4 +156,4 @@ def get_metrics_dict(client_type, server_type, n_clients, train_metrics, test_me
 
 if __name__ == "__main__":
     main('rice')
-    main('bank')
+    # main('bank')
