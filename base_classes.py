@@ -1,7 +1,9 @@
-from abc import ABC, abstractmethod
+from abc import ABC
+from abc import abstractmethod
 import uuid
 import tensorflow as tf
 
+from hyperparams import LEARNING_RATE
 
 
 # THIS WILL BE DEFINED FROM ACT 1,2,3
@@ -25,14 +27,16 @@ class Client(ABC):
 
 class Server(ABC):
 
-    def __init__(self, clients, metric='accuracy', learning_rate=0.01):
+    def __init__(self, clients, metric='f1_score', learning_rate=LEARNING_RATE):
         self.clients = clients
         self.metric = metric
         self.learning_rate = learning_rate
 
+        self.initialize()
+
     def initialize(self):
 
-        self.loss_fn = tf.keras.losses.SparseCategoricalCrossentropy(
+        self.loss_fn = tf.keras.losses.CategoricalCrossentropy(
             from_logits=False)
 
         self.optimizer = tf.keras.optimizers.SGD(
@@ -42,18 +46,29 @@ class Server(ABC):
 
         self.initialize_clients()
 
+        if type(self.metric) == str:
+            self.metric = tf.keras.metrics.get(self.metric)
+        
+
         self._global_model.compile(
             loss=self.loss_fn,
             optimizer=self.optimizer,
-            metrics=[self.metric]
+            metrics=['recall', 'precision', 'accuracy']
         )
-    
+
+    def initialize_clients(self):
+        for client in self.clients:
+            client.model = tf.keras.models.clone_model(self._global_model)
+            client.model.set_weights(self._global_model.get_weights())
+            client.optimizer = tf.keras.optimizers.SGD(
+                learning_rate=self.learning_rate)
+            client.loss_fn = self.loss_fn
+
+    def evaluate(self, X, y, verbose=0):    
+        return self._global_model.evaluate(X, y, verbose=verbose, return_dict=True)
+
     @abstractmethod
     def federated_learning(self, n_rounds):
         pass
-
-    def evaluate(self, X, y, verbose=0):
-        return self._global_model.evaluate(X, y, verbose=verbose)
-
 
 

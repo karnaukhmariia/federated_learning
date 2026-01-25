@@ -1,11 +1,10 @@
-from base_classes import Client, Server
-from dataclasses import dataclass
-# from pyexpat import model
+import time
 import tensorflow as tf
 import numpy as np
-import time
-from hyperparams import LEARNING_RATE, BATCH_SIZE, EPOCHS
+from dataclasses import dataclass
 
+from base_classes import Client, Server
+from hyperparams import LEARNING_RATE, BATCH_SIZE, EPOCHS
 
 
 @dataclass
@@ -15,7 +14,6 @@ class FedNovaContext:
     proportion: float
 
 
-
 class FedNovaClient(Client):
 
     def __init__(self, X, y, proportion, time_budget=None):
@@ -23,7 +21,7 @@ class FedNovaClient(Client):
 
         self.delta = None
         self.tau = None
-        self.time_budget = time_budget
+        self.time_budget = 5
 
         self.model = None
         self.loss_fn = None
@@ -33,6 +31,7 @@ class FedNovaClient(Client):
         self.tau = None
 
         self.dataset = self.get_dataset()
+        self.losses = []
 
     def get_dataset(self, batch_size=BATCH_SIZE):
         dataset = tf.data.Dataset.from_tensor_slices((self.X, self.y))
@@ -69,6 +68,7 @@ class FedNovaClient(Client):
             with tf.GradientTape() as tape:
                 y_pred = self.model(x_batch, training=True)
                 loss = self.loss_fn(y_batch, y_pred)
+                self.losses.append(loss.numpy())
 
             grads = tape.gradient(loss, self.model.trainable_variables)
             self.optimizer.apply_gradients(zip(
@@ -77,21 +77,8 @@ class FedNovaClient(Client):
 
 class FedNovaServer(Server):
 
-    def __init__(self, clients, metric='accuracy', learning_rate=LEARNING_RATE):
+    def __init__(self, clients, metric='f1_score', learning_rate=LEARNING_RATE):
         super().__init__(clients, metric, learning_rate)
-        
-        self._global_model = None
-        self.loss_fn = None
-        self.optimizer = None
-
-        self.initialize()
-
-
-    def initialize_clients(self):
-        for client in self.clients:
-            client.model = self._global_model
-            client.loss_fn = self.loss_fn
-            client.optimizer = self.optimizer
 
     def federated_learning(self, n_rounds):
 

@@ -1,7 +1,14 @@
 from base_classes import Client, Server
 from dataclasses import dataclass
 import tensorflow as tf
-from hyperparams import LEARNING_RATE, BATCH_SIZE, EPOCHS
+from hyperparams import (
+    LEARNING_RATE
+    , BATCH_SIZE
+    , EPOCHS
+    , AFFINE_LEARNING_RATE
+    , LAMBDA_PENALTY
+)
+from concurrent.futures import ThreadPoolExecutor
 
 
 DTYPE = tf.float32  
@@ -24,11 +31,12 @@ class FedRobustClient(Client):
             trainable=True
         )
 
-        self.lambda_penalty = 1.0
-        self.affine_learning_rate = 1e-2
+        self.lambda_penalty = LAMBDA_PENALTY
+        self.affine_learning_rate = AFFINE_LEARNING_RATE
         self.learning_rate = LEARNING_RATE
 
         self.dataset = self.get_dataset()
+        self.losses = []
 
     def get_dataset(self, batch_size=BATCH_SIZE):
         dataset = tf.data.Dataset.from_tensor_slices((tf.cast(self.X, DTYPE), self.y))
@@ -81,6 +89,7 @@ class FedRobustClient(Client):
             loss,
             self.model.trainable_variables
         )
+        self.losses.append(loss.numpy())
 
         for var, grad in zip(self.model.trainable_variables, grads_model):
             var.assign_sub(self.learning_rate * grad)
@@ -99,19 +108,12 @@ class FedRobustClient(Client):
 
 class FedRobustServer(Server):
     
-    def __init__(self, clients, metric='accuracy', learning_rate=0.01):
+    def __init__(self, clients, X_train, y_train, metric='f1_score', learning_rate=0.01):
         super().__init__(clients, metric, learning_rate)
-
         self.comm_period = 2
+        self.X_train = X_train
+        self.y_train = y_train
 
-        self.initialize()
-
-
-    def initialize_clients(self):
-        for client in self.clients:
-            client.model = self._global_model
-            client.loss_fn = self.loss_fn
-            client.optimizer = self.optimizer
 
     def federated_learning(self, n_rounds):
 
@@ -119,11 +121,15 @@ class FedRobustServer(Server):
             
             x_global = self._global_model.get_weights()
 
-            for client in self.clients:
-                client.local_train(x_global)
+            with ThreadPoolExecutor() as executor:
+                executor.map(lambda client: client.local_train(x_global), self.clients)
 
             if (t + 1) % self.comm_period == 0:
                 self.aggregate() # same as fedavg
+
+
+            metrics = self.evaluate(self.X_train, self.y_train, verbose=0)
+            print(f'Round {t+1}/{n_rounds} - Train Loss: {metrics["loss"]:.4f} - Train Accuracy: {metrics["accuracy"]:.4f}')
 
 
     def aggregate(self):
