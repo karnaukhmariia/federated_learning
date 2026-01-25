@@ -1,20 +1,28 @@
 import tensorflow as tf
 from base_classes import Client, Server
 
-class FebWeightClient(Client):
-    def __init__(self, X, y, proportion):
-        super().__init__(X, y, proportion)
-        from base_classes import MODEL_ARCHITECTURE
-        self.model = tf.keras.models.clone_model(MODEL_ARCHITECTURE)
-        self.model.compile(
-            optimizer='sgd', 
-            loss='sparse_categorical_crossentropy', 
-            metrics=['accuracy']
+class FedWeightClient(Client):
+    def __init__(self, X, y, proportion, dataset_name=None):
+            super().__init__(X, y, proportion)
+            from base_classes import get_model_architecture
+            
+            self.client_id = f"client_{id(self)}"
+            self.losses = []
+
+            architecture = get_model_architecture(dataset_name)
+            self.model = tf.keras.models.clone_model(architecture)
+            
+            self.model.compile(
+                optimizer='sgd', 
+                loss='sparse_categorical_crossentropy', 
+                metrics=['accuracy']
             )
+
         
     def local_train(self, x_global, time_budget=None, epochs=10):
         self.model.set_weights(x_global)
-        self.model.fit(self.X, self.y, epochs=epochs, verbose=0)
+        history = self.model.fit(self.X, self.y, epochs=epochs, verbose=0)
+        self.losses.append(history.history['loss'][-1])
         return self.model.get_weights()
     
 

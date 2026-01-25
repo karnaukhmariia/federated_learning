@@ -2,6 +2,7 @@ import os
 os.environ['TF_CPP_MIN_LOG_LEVEL'] = '2'
 import tensorflow as tf
 
+from fedweight import FedWeightClient, FedWeightServer
 from fednova import FedNovaClient, FedNovaServer
 from fedrobust import FedRobustClient, FedRobustServer
 from utils import get_clients_subsets, make_circles, train_test_split
@@ -47,9 +48,9 @@ def main(dataset_name):
 
     client_server_context = [
         # (FedAvgClient, FedAvgServer),
-        # (FedWeightClient, FedWeightServer),
-        (FedRobustClient, FedRobustServer),
-        (FedNovaClient, FedNovaServer),
+        (FedWeightClient, FedWeightServer),
+        #(FedRobustClient, FedRobustServer),
+        #(FedNovaClient, FedNovaServer),
     ]
 
     final_metrics_report = pd.DataFrame(columns=[
