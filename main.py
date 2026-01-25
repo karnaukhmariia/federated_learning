@@ -1,25 +1,35 @@
+import os
+os.environ['TF_CPP_MIN_LOG_LEVEL'] = '2'
+import tensorflow as tf
+
 from fednova import FedNovaClient, FedNovaServer
+from fedrobust import FedRobustClient, FedRobustServer
 from utils import get_clients_subsets, make_circles, train_test_split
 import pandas as pd
+import time
+
+from hyperparams import N_ROUNDS
 
 def main():
 
     # FETCH DATA
-    X, y = make_circles(n_samples=10000, noise=0.05, factor=0.5, random_state=42)
+    X, y = make_circles(n_samples=5000, noise=0.05, factor=0.5, random_state=42)
+    y_onehot = tf.keras.utils.to_categorical(y, num_classes=2)
 
     # HERE PREPROCESSNG
 
     X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=0.2, random_state=42, stratify=y
+        X, y_onehot, test_size=0.2, random_state=42, stratify=y
     )
 
     n_classes = 2 # BINARY CLASSIFICATION
-    clients_numbers = [2, 5, 10] # maybe try 5, 25, 50
+    clients_numbers = [5] # maybe try 5, 25, 50
 
     client_server_context = [
         # (FedAvgClient, FedAvgServer),
         # (FedWeightClient, FedWeightServer),
-        (FedNovaClient, FedNovaServer)
+        (FedRobustClient, FedRobustServer),
+        (FedNovaClient, FedNovaServer),
     ]
 
     results = pd.DataFrame(columns=[
@@ -28,6 +38,12 @@ def main():
         'test_loss', 'test_acc'
     ])
 
+    client_losses_report = pd.DataFrame(columns=[
+        'client_type','client_id', 'loss'])
+    
+    rounds_losses_report = pd.DataFrame(columns=[
+        'server_type','round', 'loss', 'recall'])
+
     for n_clients in clients_numbers:
 
         clients_subsets, clients_sizes_proportions = get_clients_subsets(
@@ -35,6 +51,7 @@ def main():
         )
 
         for client_type, server_type in client_server_context:
+            print(f'Starting experiment with {client_type.__name__} and {server_type.__name__} with {n_clients} clients.')
 
             clients = [
                 client_type(X_part, y_part, proportion)
@@ -42,25 +59,49 @@ def main():
                 in zip(clients_subsets, clients_sizes_proportions)
             ]
 
-            server = server_type(clients)
-            server.federated_learning(n_rounds=10)
+            server = server_type(clients, X_train, y_train)
+            start_time = time.time()
+            server.global_train(n_rounds=N_ROUNDS)
+            total_time = time.time() - start_time
+            print(f'Experiment done in {total_time:.2f} seconds.')
 
-            train_loss, train_acc = server.evaluate(
+            train_metrics = server.evaluate(
                 X_train, y_train)
-            test_loss, test_acc = server.evaluate(
+            test_metrics = server.evaluate(
                 X_test, y_test)
             
+            client_losses_report = pd.concat([client_losses_report, pd.DataFrame([{
+                'client_type': client_type.__name__,
+                'client_id': client.client_id,
+                'loss': client.losses
+            } for client in clients])], ignore_index=True)
+            client_losses_report = client_losses_report.explode('loss').reset_index(drop=True)
+
+
+            rounds_losses_report = pd.concat([
+                rounds_losses_report
+                , pd.DataFrame(server.rounds_report)
+            ], ignore_index=True)
+
+
             results = pd.concat([results, pd.DataFrame([{
                 'client_type': client_type.__name__,
                 'server_type': server_type.__name__,
                 'n_clients': n_clients,
-                'train_loss': round(train_loss, 4),
-                'train_acc': round(train_acc, 4),
-                'test_loss': round(test_loss, 4),
-                'test_acc': round(test_acc, 4)
+                'train_loss': round(train_metrics['loss'], 4),
+                'train_accuracy': round(train_metrics['accuracy'], 4),
+                'train_recall': round(train_metrics['recall'], 4),
+                'train_precision': round(train_metrics['precision'], 4),
+                'test_loss': round(test_metrics['loss'], 4),
+                'test_accuracy': round(test_metrics['accuracy'], 4),
+                'test_recall': round(test_metrics['recall'], 4),
+                'test_precision': round(test_metrics['precision'], 4),
+                'total_time': round(total_time, 2)
             }])], ignore_index=True)
 
     results.to_csv('results.csv', index=False)
+    client_losses_report.to_csv('losses_report.csv', index=False)
+    rounds_losses_report.to_csv('rounds_report.csv', index=False)
     print(results)
     print('done')
 

@@ -1,10 +1,10 @@
-from base_classes import Client, Server
-from dataclasses import dataclass
-# from pyexpat import model
+import time
 import tensorflow as tf
 import numpy as np
-import time
+from dataclasses import dataclass
 
+from base_classes import Client, Server
+from hyperparams import LEARNING_RATE, BATCH_SIZE, EPOCHS
 
 
 @dataclass
@@ -14,7 +14,6 @@ class FedNovaContext:
     proportion: float
 
 
-
 class FedNovaClient(Client):
 
     def __init__(self, X, y, proportion, time_budget=None):
@@ -22,21 +21,22 @@ class FedNovaClient(Client):
 
         self.delta = None
         self.tau = None
-        self.time_budget = time_budget
+        self.time_budget = None
+        self.losses = []
 
-        self.model = None
-        self.loss_fn = None
-        self.optimizer = None
+        self.dataset = self.get_dataset()
 
-        self.delta = None
-        self.tau = None
+    def get_dataset(self, batch_size=BATCH_SIZE):
+        dataset = tf.data.Dataset.from_tensor_slices((self.X, self.y))
+        dataset = dataset.shuffle(buffer_size=1000).batch(batch_size)
+        return dataset
 
-    def local_train(self, x_global, time_budget=None, epochs=10):
+    def local_train(self):
 
-        self.model.set_weights(x_global)
-        
+        # right before this there's a broadcast of global weights
+        x_global = self.model.get_weights()
+
         self.tau = 0
-
         if self.time_budget is not None:
             start = time.time()
             while time.time() - start < self.time_budget:
@@ -44,7 +44,7 @@ class FedNovaClient(Client):
                 self.tau += 1
         
         else:
-            for epoch in range(epochs): # time budget loop
+            for epoch in range(EPOCHS): # time budget loop
                 self.step()
                 self.tau += 1
 
@@ -54,62 +54,43 @@ class FedNovaClient(Client):
             w_local - w_global 
             for w_local, w_global in zip(x_local, x_global)]
 
-        return
-
     def step(self):
-        with tf.GradientTape() as tape:
-            y_pred = self.model(self.X, training=True)
-            loss = self.loss_fn(self.y, y_pred)
+        for x_batch, y_batch in self.dataset:
+            with tf.GradientTape() as tape:
+                y_pred = self.model(x_batch, training=True)
+                loss = self.loss_fn(y_batch, y_pred)
+                self.losses.append(loss.numpy())
 
-        grads = tape.gradient(loss, self.model.trainable_variables)
-        self.optimizer.apply_gradients(zip(
-            grads, self.model.trainable_variables))
+            grads = tape.gradient(loss, self.model.trainable_variables)
+            self.optimizer.apply_gradients(zip(
+                grads, self.model.trainable_variables))
 
 
 class FedNovaServer(Server):
 
-    def __init__(self, clients, metric='accuracy', learning_rate=0.01):
-        super().__init__(clients, metric, learning_rate)
-        
-        self._global_model = None
-        self.loss_fn = None
-        self.optimizer = None
+    def __init__(self, clients, X_train, y_train):
+        super().__init__(clients, X_train, y_train)
 
-        self.initialize()
+    def federated_learning(self, round_):
 
+        x_global = self._global_model.get_weights()
 
-    
-    @property
-    def global_model(self):
-        return self._global_model
-
-    def initialize_clients(self):
+        nova_contexts = []
         for client in self.clients:
-            client.model = self._global_model
-            client.loss_fn = self.loss_fn
-            client.optimizer = self.optimizer
+            
+            client.local_train()
 
-    def federated_learning(self, n_rounds):
+            nova_contexts.append(FedNovaContext(
+                delta=client.delta,
+                tau=client.tau,
+                proportion=client.proportion
+            ))
 
-        for round_ in range(n_rounds):
-             
-            x_global = self._global_model.get_weights()
+        tau_eff = sum(c.proportion * c.tau for c in nova_contexts)
+        update = self._nova_aggregate(nova_contexts, tau_eff)
+        x_global = [x + tau_eff * u for x, u in zip(x_global, update)]
 
-            nova_contexts = []
-            for client in self.clients:
-                client.local_train(x_global)
-
-                nova_contexts.append(FedNovaContext(
-                    delta=client.delta,
-                    tau=client.tau,
-                    proportion=client.proportion
-                ))
-
-            tau_eff = sum(c.proportion * c.tau for c in nova_contexts)
-            update = self._nova_aggregate(nova_contexts, tau_eff)
-            x_global = [x + tau_eff * u for x, u in zip(x_global, update)]
-
-            self._global_model.set_weights(x_global)
+        self._global_model.set_weights(x_global)
 
 
     def _nova_aggregate(self, nova_contexts, tau_eff):
