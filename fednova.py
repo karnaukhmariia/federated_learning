@@ -4,6 +4,7 @@ from dataclasses import dataclass
 import tensorflow as tf
 import numpy as np
 import time
+from hyperparams import LEARNING_RATE, BATCH_SIZE, EPOCHS
 
 
 
@@ -31,7 +32,14 @@ class FedNovaClient(Client):
         self.delta = None
         self.tau = None
 
-    def local_train(self, x_global, time_budget=None, epochs=10):
+        self.dataset = self.get_dataset()
+
+    def get_dataset(self, batch_size=BATCH_SIZE):
+        dataset = tf.data.Dataset.from_tensor_slices((self.X, self.y))
+        dataset = dataset.shuffle(buffer_size=1000).batch(batch_size)
+        return dataset
+
+    def local_train(self, x_global, time_budget=None, epochs=EPOCHS):
 
         self.model.set_weights(x_global)
         
@@ -57,18 +65,19 @@ class FedNovaClient(Client):
         return
 
     def step(self):
-        with tf.GradientTape() as tape:
-            y_pred = self.model(self.X, training=True)
-            loss = self.loss_fn(self.y, y_pred)
+        for x_batch, y_batch in self.dataset:
+            with tf.GradientTape() as tape:
+                y_pred = self.model(x_batch, training=True)
+                loss = self.loss_fn(y_batch, y_pred)
 
-        grads = tape.gradient(loss, self.model.trainable_variables)
-        self.optimizer.apply_gradients(zip(
-            grads, self.model.trainable_variables))
+            grads = tape.gradient(loss, self.model.trainable_variables)
+            self.optimizer.apply_gradients(zip(
+                grads, self.model.trainable_variables))
 
 
 class FedNovaServer(Server):
 
-    def __init__(self, clients, metric='accuracy', learning_rate=0.01):
+    def __init__(self, clients, metric='accuracy', learning_rate=LEARNING_RATE):
         super().__init__(clients, metric, learning_rate)
         
         self._global_model = None
@@ -77,11 +86,6 @@ class FedNovaServer(Server):
 
         self.initialize()
 
-
-    
-    @property
-    def global_model(self):
-        return self._global_model
 
     def initialize_clients(self):
         for client in self.clients:

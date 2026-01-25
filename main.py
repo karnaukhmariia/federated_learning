@@ -1,11 +1,15 @@
+import os
+os.environ['TF_CPP_MIN_LOG_LEVEL'] = '2'
+
 from fednova import FedNovaClient, FedNovaServer
+from fedrobust import FedRobustClient, FedRobustServer
 from utils import get_clients_subsets, make_circles, train_test_split
 import pandas as pd
 
 def main():
 
     # FETCH DATA
-    X, y = make_circles(n_samples=10000, noise=0.05, factor=0.5, random_state=42)
+    X, y = make_circles(n_samples=5000, noise=0.05, factor=0.5, random_state=42)
 
     # HERE PREPROCESSNG
 
@@ -14,12 +18,13 @@ def main():
     )
 
     n_classes = 2 # BINARY CLASSIFICATION
-    clients_numbers = [2, 5, 10] # maybe try 5, 25, 50
+    clients_numbers = [5] # maybe try 5, 25, 50
 
     client_server_context = [
         # (FedAvgClient, FedAvgServer),
         # (FedWeightClient, FedWeightServer),
-        (FedNovaClient, FedNovaServer)
+        (FedRobustClient, FedRobustServer),
+        (FedNovaClient, FedNovaServer),
     ]
 
     results = pd.DataFrame(columns=[
