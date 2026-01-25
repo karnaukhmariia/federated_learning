@@ -2,39 +2,17 @@ import os
 os.environ['TF_CPP_MIN_LOG_LEVEL'] = '2'
 import tensorflow as tf
 
+from fedavg import FedAvgClient, FedAvgServer
 from fednova import FedNovaClient, FedNovaServer
 from fedrobust import FedRobustClient, FedRobustServer
 from utils import get_clients_subsets, make_circles, train_test_split
 import pandas as pd
 import time
+from preprocessing import load_dataset_npz
 
 from hyperparams import N_ROUNDS
 import numpy as np
 
-
-def load_dataset_npz(dataset_name):    
-    if dataset_name == 'rice':
-        npz_path = 'data/processed/preprocessed_rice.npz'
-    elif dataset_name == 'bank':
-        npz_path = 'data/processed/preprocessed_bank.npz'
-    else:
-        X, y = make_circles(n_samples=5000, noise=0.05, factor=0.5, random_state=42)
-        y_onehot = tf.keras.utils.to_categorical(y, num_classes=2)
-        X_train, X_test, y_train, y_test = train_test_split(
-            X, y_onehot, test_size=0.2, random_state=42, stratify=y
-        )
-        return X_train, X_test, y_train, y_test
-        # raise ValueError(f"Unknown dataset: {dataset_name}")
-    
-    data = np.load(npz_path)
-    X_train = data['X_train']
-    X_test = data['X_test']
-    y_train = data['y_train']
-    y_test = data['y_test']
-    
-    print(f"{dataset_name}: Train={X_train.shape}, Test={X_test.shape}")
-    
-    return X_train, X_test, y_train, y_test
 
 def main(dataset_name):
 
@@ -46,10 +24,10 @@ def main(dataset_name):
     clients_numbers = [5] # maybe try 5, 25, 50
 
     client_server_context = [
-        # (FedAvgClient, FedAvgServer),
+        (FedAvgClient, FedAvgServer),
         # (FedWeightClient, FedWeightServer),
-        (FedRobustClient, FedRobustServer),
-        (FedNovaClient, FedNovaServer),
+        #(FedRobustClient, FedRobustServer),
+        #(FedNovaClient, FedNovaServer),
     ]
 
     final_metrics_report = pd.DataFrame(columns=[
@@ -156,4 +134,4 @@ def get_metrics_dict(client_type, server_type, n_clients, train_metrics, test_me
 
 if __name__ == "__main__":
     main('rice')
-    # main('bank')
+    main('bank')

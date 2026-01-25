@@ -2,6 +2,9 @@ import pandas as pd
 import numpy as np
 from sklearn.preprocessing import StandardScaler, LabelEncoder
 from sklearn.model_selection import train_test_split
+from utils import make_circles, train_test_split
+import tensorflow as tf
+
 
 def preprocess_rice_data(filepath='data/raw/riceClassification.csv'):
     df = pd.read_csv(filepath)
@@ -73,6 +76,29 @@ def save_preprocessed_data():
              X_full=X_full_bank, y_full=y_full_bank)
         
     return True
+
+def load_dataset_npz(dataset_name):    
+    if dataset_name == 'rice':
+        npz_path = 'data/processed/preprocessed_rice.npz'
+    elif dataset_name == 'bank':
+        npz_path = 'data/processed/preprocessed_bank.npz'
+    else:
+        X, y = make_circles(n_samples=5000, noise=0.05, factor=0.5, random_state=42)
+        y_onehot = tf.keras.utils.to_categorical(y, num_classes=2)
+        X_train, X_test, y_train, y_test = train_test_split(
+            X, y_onehot, test_size=0.2, random_state=42, stratify=y
+        )
+        return X_train, X_test, y_train, y_test
+    
+    data = np.load(npz_path)
+    X_train = data['X_train']
+    X_test = data['X_test']
+    y_train = data['y_train']
+    y_test = data['y_test']
+    
+    print(f"{dataset_name}: Train={X_train.shape}, Test={X_test.shape}")
+    
+    return X_train, X_test, y_train, y_test
 
 if __name__ == "__main__":
     save_preprocessed_data()
