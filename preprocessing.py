@@ -3,8 +3,9 @@ import numpy as np
 from sklearn.preprocessing import StandardScaler
 from sklearn.impute import SimpleImputer
 from sklearn.model_selection import train_test_split
-from sklearn.datasets import make_circles
+from utils import make_circles, train_test_split
 import tensorflow as tf
+
 
 
 def preprocess_smoking_data(filepath='data/raw/smoking.csv'):
