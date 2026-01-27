@@ -5,19 +5,18 @@ import tensorflow as tf
 import numpy as np
 from sklearn.utils.class_weight import compute_class_weight
 
-
 from hyperparams import LEARNING_RATE, BATCH_SIZE, DTYPE, METRICS
 from hyperparams import (
-    MODEL_ARCHITECTURE_BANK
-    , MODEL_ARCHITECTURE_RICE
+     MODEL_ARCHITECTURE_RICE
     , MODEL_ARCHITECTURE_FAKE_DATASET
+    , MODEL_ARCHITECTURE_SMOKING
 )
 
 def get_model_architecture(dataset_name):
     if dataset_name == 'rice':
         return MODEL_ARCHITECTURE_RICE
-    elif dataset_name == 'bank':
-        return MODEL_ARCHITECTURE_BANK
+    elif dataset_name == 'smoking':
+        return MODEL_ARCHITECTURE_SMOKING
     else:
         return MODEL_ARCHITECTURE_FAKE_DATASET
 
