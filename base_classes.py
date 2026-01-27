@@ -2,7 +2,20 @@ from abc import ABC, abstractmethod
 import uuid
 import tensorflow as tf
 
+from hyperparams import LEARNING_RATE, BATCH_SIZE, DTYPE, METRICS
+from hyperparams import (
+     MODEL_ARCHITECTURE_RICE
+    , MODEL_ARCHITECTURE_FAKE_DATASET
+    , MODEL_ARCHITECTURE_SMOKING
+)
 
+def get_model_architecture(dataset_name):
+    if dataset_name == 'rice':
+        return MODEL_ARCHITECTURE_RICE
+    elif dataset_name == 'smoking':
+        return MODEL_ARCHITECTURE_SMOKING
+    else:
+        return MODEL_ARCHITECTURE_FAKE_DATASET
 
 # THIS WILL BE DEFINED FROM ACT 1,2,3
 MODEL_ARCHITECTURE = tf.keras.Sequential([
