@@ -5,12 +5,6 @@ import tensorflow as tf
 from main import load_dataset_npz
 from base_classes import get_model_architecture
 
-import os
-import time
-import pandas as pd
-import tensorflow as tf
-from main import load_dataset_npz
-from base_classes import get_model_architecture
 
 def run_baseline_experiment(dataset_name):
     X_train, X_test, y_train, y_test = load_dataset_npz(dataset_name)
