@@ -26,8 +26,8 @@ def main(dataset_name):
     client_server_context = [
         (FedAvgClient, FedAvgServer),
         # (FedWeightClient, FedWeightServer),
-        #(FedRobustClient, FedRobustServer),
-        #(FedNovaClient, FedNovaServer),
+        # (FedRobustClient, FedRobustServer),
+        (FedNovaClient, FedNovaServer),
     ]
 
     final_metrics_report = pd.DataFrame(columns=[
@@ -133,4 +133,5 @@ def get_metrics_dict(client_type, server_type, n_clients, train_metrics, test_me
 
 
 if __name__ == "__main__":
-    main('rice')
+    # main('rice')
+    main('bank')

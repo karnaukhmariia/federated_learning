@@ -4,7 +4,7 @@ import numpy as np
 from dataclasses import dataclass
 
 from base_classes import Client, Server
-from hyperparams import LEARNING_RATE, BATCH_SIZE, EPOCHS
+from hyperparams import EPOCHS
 
 
 @dataclass
@@ -21,15 +21,7 @@ class FedNovaClient(Client):
 
         self.delta = None
         self.tau = None
-        self.time_budget = None
         self.losses = []
-
-        self.dataset = self.get_dataset()
-
-    def get_dataset(self, batch_size=BATCH_SIZE):
-        dataset = tf.data.Dataset.from_tensor_slices((self.X, self.y))
-        dataset = dataset.shuffle(buffer_size=1000).batch(batch_size)
-        return dataset
 
     def local_train(self):
 
@@ -37,16 +29,8 @@ class FedNovaClient(Client):
         x_global = self.model.get_weights()
 
         self.tau = 0
-        if self.time_budget is not None:
-            start = time.time()
-            while time.time() - start < self.time_budget:
-                self.step()
-                self.tau += 1
-        
-        else:
-            for epoch in range(EPOCHS): # time budget loop
-                self.step()
-                self.tau += 1
+        for epoch in range(EPOCHS): # time budget loop
+            self.step()
 
         x_local = self.model.get_weights()
 
@@ -58,12 +42,13 @@ class FedNovaClient(Client):
         for x_batch, y_batch in self.dataset:
             with tf.GradientTape() as tape:
                 y_pred = self.model(x_batch, training=True)
-                loss = self.loss_fn(y_batch, y_pred)
+                loss = self.weighted_loss(y_batch, y_pred)
                 self.losses.append(loss.numpy())
 
             grads = tape.gradient(loss, self.model.trainable_variables)
             self.optimizer.apply_gradients(zip(
                 grads, self.model.trainable_variables))
+            self.tau += 1
 
 
 class FedNovaServer(Server):
@@ -100,9 +85,9 @@ class FedNovaServer(Server):
                 update, c_i.delta, c_i.proportion, c_i.tau, tau_eff)
         return update
 
-    def _nova_update(self, x, delta_i, p_i, tau_i, tau):
+    def _nova_update(self, x, delta_i, p_i, tau_i, tau_eff):
         update = [
-            x_i + tau * p_i * (d_i / tau_i)
+            x_i + tau_eff * p_i * (d_i / tau_i)
             for x_i, d_i in zip(x, delta_i)
         ]
         return update
