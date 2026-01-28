@@ -29,7 +29,7 @@ class FedNovaClient(Client):
         x_global = self.model.get_weights()
 
         tau = 0
-        for epoch in range(5): # paper indicates 5
+        for epoch in range(3): # paper indicates 5
             for x_batch, y_batch in self.dataset:
                 y_batch = tf.reshape(y_batch, (-1, 1))
                 with tf.GradientTape() as tape:
@@ -69,6 +69,8 @@ class FedNovaServer(Server):
 
         with ThreadPoolExecutor() as executor:
             nova_contexts = list(executor.map(train_and_context, self.clients))
+
+         # compute effective step size
 
         tau_eff = sum(c.proportion * c.tau for c in nova_contexts)
         
