@@ -13,13 +13,13 @@ def run_baseline_experiment(dataset_name):
     model.compile(
         optimizer='sgd',
         loss='binary_crossentropy',
-        metrics=['accuracy', 'recall', 'precision']
+        metrics=['accuracy', tf.keras.metrics.Recall(name='recall'), tf.keras.metrics.Precision(name='precision')]
     )
     
-    weights = {0:1.0, 1:5.0}
+    #weights = {0:1.0, 1:5.0}
     print(f"\n--- Training Centralized Baseline: {dataset_name} ---")
     start_time = time.time()
-    model.fit(X_train, y_train, epochs=20, batch_size=32, verbose=1, class_weight=weights)
+    model.fit(X_train, y_train, epochs=20, batch_size=32, verbose=1)
     total_time = time.time() - start_time
 
     train_metrics = model.evaluate(X_train, y_train, return_dict=True, verbose=0)
@@ -45,7 +45,7 @@ if __name__ == "__main__":
     os.makedirs('reports', exist_ok=True)
     all_baseline_results = []
 
-    for dataset in ['rice', 'bank']:
+    for dataset in ['rice', 'smoking']:
         result = run_baseline_experiment(dataset)
         all_baseline_results.append(result)
 
