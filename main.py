@@ -109,11 +109,12 @@ def main(dataset_name):
                     )])
             ], ignore_index=True)
 
+            final_metrics_report.to_csv(f'reports/{dataset_name}_final_metrics_report.csv', index=False)
+            client_losses_report.to_csv(f'reports/{dataset_name}_client_losses_report.csv', index=False)
+            rounds_losses_report.to_csv(f'reports/{dataset_name}_rounds_losses_report.csv', index=False)
+
     print(final_metrics_report)
     
-    final_metrics_report.to_csv(f'reports/{dataset_name}_final_metrics_report.csv', index=False)
-    client_losses_report.to_csv(f'reports/{dataset_name}_client_losses_report.csv', index=False)
-    rounds_losses_report.to_csv(f'reports/{dataset_name}_rounds_losses_report.csv', index=False)
     
     print('done')
 
