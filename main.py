@@ -60,7 +60,7 @@ def main(dataset_name):
             ''')
 
             clients = [
-                client_type(X_part, y_part, proportion, dataset_name=dataset_name) ######## fixed dataset_name=dataset_name
+                client_type(X_part, y_part, proportion)
                 for (X_part, y_part), proportion 
                 in zip(clients_subsets, clients_sizes_proportions)
             ]
