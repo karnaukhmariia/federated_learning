@@ -43,6 +43,14 @@ class Client(ABC):
     
 
     def get_class_weights(self):
+
+        unique, counts = np.unique(self.y, return_counts=True)
+        client_class_distribution = counts / len(self.y) * 100 
+        print(f'''
+        Client {self.client_id}:
+            proportion {int(self.proportion*100)} %
+            class distribution: {dict(zip(map(int, unique), map(int, client_class_distribution)))}
+        ''')
         class_weights = compute_class_weight('balanced', classes=np.unique(self.y), y=self.y)
         class_weight_dict = dict(enumerate(class_weights))
         

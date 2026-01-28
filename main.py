@@ -5,7 +5,7 @@ import tensorflow as tf
 from fedavg import FedAvgClient, FedAvgServer
 from fednova import FedNovaClient, FedNovaServer
 from fedrobust import FedRobustClient, FedRobustServer
-from utils import get_clients_subsets, make_circles, train_test_split
+from utils import get_clients_subsets, make_circles, train_test_split, set_seed
 import pandas as pd
 import time
 from preprocessing import load_dataset_npz
@@ -16,6 +16,8 @@ import numpy as np
 
 def main(dataset_name):
 
+    set_seed(12)
+
     # FETCH DATA
     X_train, X_test, y_train, y_test = load_dataset_npz(dataset_name)
 
@@ -24,7 +26,7 @@ def main(dataset_name):
     clients_numbers = NUM_CLIENTS
 
     client_server_context = [
-        (FedAvgClient, FedAvgServer),
+        # (FedAvgClient, FedAvgServer),
         # (FedWeightClient, FedWeightServer),
         # (FedRobustClient, FedRobustServer),
         (FedNovaClient, FedNovaServer),
@@ -134,4 +136,4 @@ def get_metrics_dict(client_type, server_type, n_clients, train_metrics, test_me
 
 if __name__ == "__main__":
     # main('rice')
-    main('bank')
+    main('smoking')

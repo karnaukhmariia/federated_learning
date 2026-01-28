@@ -3,7 +3,11 @@ import matplotlib.pyplot as plt
 import numpy as np
 import tensorflow as tf
 from sklearn.model_selection import train_test_split
+import random
 
+def set_seed(seed=12):
+    np.random.seed(seed)
+    random.seed(seed)
 
 def random_partition(n, total=100):
     cuts = np.sort(np.random.choice(range(1, total), n-1, replace=False))
