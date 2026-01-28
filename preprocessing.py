@@ -9,21 +9,20 @@ import tensorflow as tf
 
 
 def preprocess_smoking_data(filepath='data/raw/smoking.csv'):
-    """Preprocess Body Signal of Smoking dataset"""
     
     df = pd.read_csv(filepath)
     
+    if 'ID' in df.columns:
+        df = df.drop('ID', axis=1)
+
     print(f"Missing values: {df.isnull().sum().sum()}")
     
-    imputer = SimpleImputer(strategy='median')
     numeric_cols = df.select_dtypes(include=[np.number]).columns
     
     target = 'smoking'
     if target in numeric_cols:
         numeric_cols = numeric_cols.drop(target)
-    
-    df[numeric_cols] = imputer.fit_transform(df[numeric_cols])
-    
+        
     categorical_cols = df.select_dtypes(include=['object']).columns
     if len(categorical_cols) > 0:
         df = pd.get_dummies(df, columns=categorical_cols, drop_first=True)
