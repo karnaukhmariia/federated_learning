@@ -38,7 +38,7 @@ class Client(ABC):
     def get_dataset(self):
         dataset = tf.data.Dataset.from_tensor_slices(
             (tf.cast(self.X, DTYPE), self.y))
-        dataset = dataset.shuffle(buffer_size=1000).batch(BATCH_SIZE).prefetch(tf.data.AUTOTUNE)
+        dataset = dataset.shuffle(buffer_size=1000).batch(BATCH_SIZE)
         return dataset
     
 

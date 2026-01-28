@@ -113,5 +113,3 @@ class FedRobustServer(Server):
         client_weights = [c.model.get_weights() for c in self.clients]
         new_weights = [tf.reduce_mean(tf.stack(w, axis=0), axis=0) for w in zip(*client_weights)]
         self._global_model.set_weights(new_weights)
-
-        self._global_model.set_weights(new_weights)
