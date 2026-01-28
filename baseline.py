@@ -9,7 +9,6 @@ from base_classes import get_model_architecture
 def run_baseline_experiment(dataset_name):
     X_train, X_test, y_train, y_test = load_dataset_npz(dataset_name)
     
-    # 2. Setup Model
     model = get_model_architecture(dataset_name)
     model.compile(
         optimizer='sgd',

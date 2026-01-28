@@ -8,18 +8,30 @@ class FedWeightClient(Client):
             
             self.client_id = f"client_{id(self)}"
             self.losses = []
+            self.dataset_name = dataset_name
 
-            architecture = get_model_architecture(dataset_name)
-            self.model = tf.keras.models.clone_model(architecture)
+            # architecture = get_model_architecture(dataset_name)
+            # self.model = tf.keras.models.clone_model(architecture)
             
-            self.model.compile(
-                optimizer='sgd', 
-                loss='sparse_categorical_crossentropy', 
-                metrics=['accuracy']
-            )
+            # self.model.compile(
+            #     optimizer='sgd', 
+            #     loss='binary_crossentropy', 
+            #     metrics=['accuracy', tf.keras.metrics.Recall(name='recall'), tf.keras.metrics.Precision(name='precision')]
+            # )
 
 
     def local_train(self, x_global, epochs=1):
+        if not hasattr(self.model, '_is_compiled') or not self.model._is_compiled:
+            self.model.compile(
+        optimizer='sgd', 
+        loss='binary_crossentropy', 
+        metrics=['accuracy', tf.keras.metrics.Recall(name='recall'), tf.keras.metrics.Precision(name='precision')]
+        )
+
+
+        if not self.model.built:
+            self.model.build(input_shape=self.X.shape)
+
         self.model.set_weights(x_global)
         history = self.model.fit(self.X, self.y, epochs=epochs, verbose=0)
         self.losses.append(history.history['loss'][-1])
@@ -27,21 +39,31 @@ class FedWeightClient(Client):
     
 
 class FedWeightServer(Server):
-    def federated_learning(self, n_rounds):
+    # def __init__(self, dataset_name, clients, X_train, y_train):
+    #     super().__init__(dataset_name, clients, X_train, y_train)
+
+    #     self.X_train = X_train
+    #     self.y_train = y_train
+    #     self.dataset_name = dataset_name
         
-        for r in range(n_rounds):
-            local_updates = []
-            
-            global_weights = self._global_model.get_weights()
-            
-            for client in self.clients:
-                weights = client.local_train(global_weights)
-                local_updates.append((weights, client.proportion))
-            
-            new_global_weights = self.aggregate(local_updates)
-            
-            self._global_model.set_weights(new_global_weights)
-            print(f"Round {r+1} complete.")
+    #     # self._global_model.compile(
+    #     #     optimizer='sgd', 
+    #     #     loss='binary_crossentropy', 
+    #     #     metrics=['accuracy', tf.keras.metrics.Recall(name='recall'), tf.keras.metrics.Precision(name='precision')]
+    #     # )
+
+    def federated_learning(self, round_):
+        
+        local_updates = []
+        global_weights = self._global_model.get_weights()
+        
+        for client in self.clients:
+            weights = client.local_train(global_weights)
+            local_updates.append((weights, client.proportion))
+        
+        new_global_weights = self.aggregate(local_updates)
+        self._global_model.set_weights(new_global_weights)
+        
 
     def aggregate(self, local_updates):
         total_proportion = sum(proportion for _, proportion in local_updates)
