@@ -1,2 +1,0 @@
-client_type,server_type,n_clients,train_loss,train_accuracy,train_recall,train_precision,test_loss,test_accuracy,test_recall,test_precision,total_time
-FedWeightClient,FedWeightServer,10,0.4729,0.7467,0.7097,0.6399,0.4778,0.7416,0.7037,0.6334,358.16
