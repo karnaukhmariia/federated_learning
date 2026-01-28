@@ -2,6 +2,7 @@ import os
 os.environ['TF_CPP_MIN_LOG_LEVEL'] = '2'
 import tensorflow as tf
 
+from fedweight import FedWeightClient, FedWeightServer
 from fedavg import FedAvgClient, FedAvgServer
 from fednova import FedNovaClient, FedNovaServer
 from fedrobust import FedRobustClient, FedRobustServer
@@ -24,8 +25,8 @@ def main(dataset_name):
     clients_numbers = NUM_CLIENTS
 
     client_server_context = [
-        (FedAvgClient, FedAvgServer),
-        # (FedWeightClient, FedWeightServer),
+        #(FedAvgClient, FedAvgServer),
+        (FedWeightClient, FedWeightServer),
         #(FedRobustClient, FedRobustServer),
         #(FedNovaClient, FedNovaServer),
     ]
@@ -133,4 +134,5 @@ def get_metrics_dict(client_type, server_type, n_clients, train_metrics, test_me
 
 
 if __name__ == "__main__":
-    main('rice')
+    # main('rice')
+    main('smoking')
