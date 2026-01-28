@@ -42,16 +42,6 @@ aggregation methods in this paper: https://arxiv.org/pdf/1907.09693.pdf (pages 1
 - Results evaluated in different datasets and parameters
 - Analysis of the results
 
-
-# Choose algorithms
-
-can be: (de)centralized, 
-
-
-options:
-    - FedML: horizontal/vertical, centrilized/decentralized
-
-
 # Datasets
 - Rice classification - https://www.kaggle.com/datasets/mssmartypants/rice-type-classification/data/code
 - Body signal of smoking - https://www.kaggle.com/datasets/kukuroo3/body-signal-of-smoking

@@ -18,7 +18,6 @@ def random_partition(n, total=100):
 def split_imbalanced(X, y, n_parts, part_sizes, class_distributions):
     indices = np.arange(len(y))
     parts = []
-    # If y is one-hot encoded, get class labels
     if y.ndim > 1 and y.shape[1] > 1:
         y_labels = np.argmax(y, axis=1)
     else:
@@ -26,7 +25,6 @@ def split_imbalanced(X, y, n_parts, part_sizes, class_distributions):
     for i in range(n_parts):
         part_indices = []
         for cls, frac in class_distributions[i].items():
-            # print(f'cls: {cls}, frac: {frac}')
             cls_indices = indices[y_labels[indices] == cls]
             n_cls = min(int(part_sizes[i] * frac), len(cls_indices))
             chosen = np.random.choice(cls_indices, n_cls, replace=False)
