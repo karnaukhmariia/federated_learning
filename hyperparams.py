@@ -50,7 +50,7 @@ MODEL_ARCHITECTURE_BANK = tf.keras.Sequential([
 ])
 
 MODEL_ARCHITECTURE_SMOKING = tf.keras.Sequential([
-    tf.keras.layers.Input(shape=(25,)),
+    tf.keras.layers.Input(shape=(24,)),
     tf.keras.layers.Dense(75, activation='relu'),
     tf.keras.layers.Dropout(0.3),
     tf.keras.layers.BatchNormalization(),
