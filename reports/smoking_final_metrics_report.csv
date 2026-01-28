@@ -1,0 +1,10 @@
+client_type,server_type,n_clients,train_loss,train_accuracy,train_recall,train_precision,test_loss,test_accuracy,test_recall,test_precision,total_time
+FedRobustClient,FedRobustServer,2,0.6659,0.6141,0.6343,0.4808,0.6646,0.62,0.6409,0.4868,272.71
+FedAvgClient,FedAvgServer,2,0.609,0.6505,0.1324,0.6121,0.608,0.6506,0.132,0.6129,149.3
+FedWeightClient,FedWeightServer,2,0.4689,0.7479,0.5857,0.6829,0.4742,0.7502,0.6011,0.6814,77.35
+FedRobustClient,FedRobustServer,5,0.4896,0.7381,0.8734,0.5983,0.4934,0.7324,0.8675,0.5927,332.0
+FedAvgClient,FedAvgServer,5,0.5197,0.6883,0.2413,0.7283,0.5215,0.69,0.2442,0.7346,159.29
+FedWeightClient,FedWeightServer,5,0.4635,0.7534,0.7682,0.636,0.4695,0.7512,0.7695,0.6326,116.1
+FedRobustClient,FedRobustServer,10,0.4716,0.7477,0.8406,0.6144,0.4767,0.7406,0.8338,0.6068,299.43
+FedAvgClient,FedAvgServer,10,0.5147,0.7248,0.9066,0.5802,0.518,0.7186,0.899,0.5747,132.37
+FedWeightClient,FedWeightServer,10,0.4687,0.75,0.5931,0.6843,0.4737,0.7511,0.5994,0.6838,176.18
